@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اسألني</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6C63FF">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    padding: 16px;
+    color: #222;
+  }
+  .container { max-width: 600px; margin: 0 auto; }
+  .header {
+    background: linear-gradient(135deg, #6C63FF, #FF6584);
+    color: white;
+    padding: 20px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(108,99,255,0.3);
+  }
+  .header h1 { font-size: 20px; margin-bottom: 6px; }
+  .header p { font-size: 13px; opacity: 0.9; }
+  
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .cat-card {
+    background: white;
+    padding: 16px 10px;
+    border-radius: 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .cat-card:active { transform: scale(0.96); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .cat-card .icon { font-size: 28px; }
+  .cat-card .name { font-size: 13px; font-weight: bold; margin-top: 6px; }
+  .cat-card .count { font-size: 10px; color: #999; margin-top: 3px; }
+  
+  #chat { display: none; }
+  #chat.active { display: block; }
+  
+  .back-btn {
+    background: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  }
+  
+  .sub-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .sub-cat {
+    background: white;
+    padding: 8px 12px;
+    border-radius: 18px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .sub-cat.active {
+    background: #6C63FF;
+    color: white;
+    box-shadow: 0 2px 8px rgba(108,99,255,0.4);
+  }
+  
+  .messages {
+    background: white;
+    border-radius: 14px;
+    padding: 14px;
+    min-height: 180px;
+    max-height: 55vh;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .msg-q {
+    background: #e8e6ff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  .msg-a {
+    background: #f5f5f7;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    font-size: 14px;
+  }
+  .empty-msg {
+    text-align: center;
+    color: #999;
+    padding: 30px 10px;
+    font-size: 13px;
+  }
+  
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .input-row input {
+    flex: 1;
+    padding: 12px 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .input-row button {
+    background: #6C63FF;
+    color: white;
+    border: none;
+    width: 52px;
+    border-radius: 12px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(108,99,255,0.4);
+  }
+  .input-row button:disabled {
+    background: #ccc;
+    box-shadow: none;
+  }
+  
+  .loading {
+    text-align: center;
+    padding: 16px;
+    color: #666;
+    font-size: 13px;
+  }
+  .loading::after {
+    content: '...';
+    animation: dots 1.5s infinite;
+  }
+  @keyframes dots {
+    0%, 20% { content: '.'; }
+    40% { content: '..'; }
+    60%, 100% { content: '...'; }
+  }
+  .copy-btn {
+    background: transparent;
+    border: 1px solid #ddd;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: #666;
+    cursor: pointer;
+    margin-top: 6px;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>👋 مرحباً بك في اسألني</h1>
+    <p>اسأل أي سؤال واحصل على إجابة فورية</p>
+  </div>
+
+  <div id="home">
+    <div class="categories" id="categoriesList"></div>
+  </div>
+
+  <div id="chat">
+    <button class="back-btn" onclick="goHome()">← رجوع للتخصصات</button>
+    <div class="sub-cats" id="subCats"></div>
+    <div class="messages" id="messages">
+      <div class="empty-msg">اختر فرعاً ثم اكتب سؤالك 💡</div>
+    </div>
+    <div class="input-row">
+      <input id="questionInput" placeholder="اكتب سؤالك..." onkeypress="if(event.key==='Enter') sendQuestion()">
+      <button id="sendBtn" onclick="sendQuestion()">↑</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'YOUR_GEMINI_API_KEY_HERE';
+
+const categories = [
+  { id:'edu', name:'التعليم', icon:'📚', subs:[
+    {id:'physics', name:'الفيزياء', icon:'🔬'},
+    {id:'chemistry', name:'الكيمياء', icon:'🧪'},
+    {id:'biology', name:'الأحياء', icon:'🧬'},
+    {id:'math', name:'الرياضيات', icon:'➗'},
+    {id:'history', name:'التاريخ', icon:'📜'},
+    {id:'cs', name:'الحاسوب', icon:'💻'},
+  ]},
+  { id:'health', name:'الصحة', icon:'⚕️', subs:[
+    {id:'medicine', name:'الطب', icon:'🩺'},
+    {id:'nutrition', name:'التغذية', icon:'🥗'},
+    {id:'psychology', name:'الصحة النفسية', icon:'🧠'},
+    {id:'fitness', name:'اللياقة', icon:'💪'},
+  ]},
+  { id:'tech', name:'التقنية', icon:'🔧', subs:[
+    {id:'programming', name:'البرمجة', icon:'👨‍💻'},
+    {id:'ai', name:'الذكاء الاصطناعي', icon:'🤖'},
+    {id:'networking', name:'الشبكات', icon:'🌐'},
+  ]},
+  { id:'business', name:'الأعمال', icon:'💼', subs:[
+    {id:'accounting', name:'المحاسبة', icon:'🧮'},
+    {id:'marketing', name:'التسويق', icon:'📢'},
+    {id:'finance', name:'التمويل', icon:'💰'},
+  ]},
+  { id:'engineering', name:'الهندسة', icon:'🛠️', subs:[
+    {id:'civil', name:'المدنية', icon:'🏗️'},
+    {id:'electrical', name:'الكهربائية', icon:'⚡'},
+    {id:'mechanical', name:'الميكانيكية', icon:'⚙️'},
+  ]},
+  { id:'law', name:'القانون', icon:'⚖️', subs:[
+    {id:'civil_law', name:'المدني', icon:'📕'},
+    {id:'criminal_law', name:'الجنائي', icon:'🔨'},
+  ]},
+  { id:'arts', name:'الفنون', icon:'🎨', subs:[
+    {id:'design', name:'التصميم', icon:'🎨'},
+    {id:'music', name:'الموسيقى', icon:'🎵'},
+  ]},
+  { id:'lifestyle', name:'الحياة اليومية', icon:'🏠', subs:[
+    {id:'cooking', name:'الطبخ', icon:'🍳'},
+    {id:'parenting', name:'التربية', icon:'👶'},
+  ]},
+  { id:'culture', name:'الثقافة', icon:'🌍', subs:[
+    {id:'philosophy', name:'الفلسفة', icon:'🤔'},
+    {id:'civilizations', name:'الحضارات', icon:'🏺'},
+  ]},
+  { id:'sports', name:'الرياضة', icon:'🏃', subs:[
+    {id:'football', name:'كرة القدم', icon:'⚽'},
+    {id:'sports_nutrition', name:'التغذية الرياضية', icon:'🥤'},
+  ]},
+];
+
+let currentCategory = null;
+let currentSub = null;
+
+function renderCategories() {
+  const list = document.getElementById('categoriesList');
+  list.innerHTML = categories.map(cat => `
+    <div class="cat-card" onclick="openCategory('${cat.id}')">
+      <div class="icon">${cat.icon}</div>
+      <div class="name">${cat.name}</div>
+      <div class="count">${cat.subs.length} فروع</div>
+    </div>
+  `).join('');
+}
+
+function openCategory(catId) {
+  currentCategory = categories.find(c => c.id === catId);
+  document.getElementById('home').style.display = 'none';
+  document.getElementById('chat').classList.add('active');
+  
+  const subCats = document.getElementById('subCats');
+  subCats.innerHTML = currentCategory.subs.map(sub => `
+    <div class="sub-cat" onclick="selectSub('${sub.id}', this)">
+      ${sub.icon} ${sub.name}
+    </div>
+  `).join('');
+  
+  document.getElementById('messages').innerHTML = 
+    '<div class="empty-msg">اختر فرعاً ثم اكتب سؤالك 💡</div>';
+  currentSub = null;
+}
+
+function selectSub(subId, el) {
+  document.querySelectorAll('.sub-cat').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  currentSub = currentCategory.subs.find(s => s.id === subId);
+}
+
+function goHome() {
+  document.getElementById('home').style.display = 'block';
+  document.getElementById('chat').classList.remove('active');
+}
+
+async function sendQuestion() {
+  const input = document.getElementById('questionInput');
+  const q = input.value.trim();
+  if (!q) return;
+  if (!currentSub) {
+    alert('اختر فرعاً أولاً 👆');
+    return;
+  }
+  if (API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
+    alert('⚠️ ضع مفتاح Gemini في الكود أولاً');
+    return;
+  }
+  
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  input.value = '';
+  
+  const messages = document.getElementById('messages');
+  const aId = 'a' + Date.now();
+  
+  messages.innerHTML += `
+    <div class="msg-q">❓ ${q}</div>
+    <div class="msg-a" id="${aId}">
+      <div class="loading">جاري التفكير</div>
+    </div>
+  `;
+  messages.scrollTop = messages.scrollHeight;
+  
+  try {
+    const answer = await askGemini(q, currentSub.name);
+    document.getElementById(aId).innerHTML = 
+      answer + `<br><button class="copy-btn" onclick="copyText(this, '${aId}')">📋 نسخ</button>`;
+  } catch (e) {
+    document.getElementById(aId).textContent = '⚠️ خطأ: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    messages.scrollTop = messages.scrollHeight;
+  }
+}
+
+function copyText(btn, id) {
+  const text = document.getElementById(id).innerText.replace('📋 نسخ', '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅ تم النسخ';
+    setTimeout(() => btn.textContent = '📋 نسخ', 1500);
+  });
+}
+
+async function askGemini(question, subcategory) {
+  const prompt = `أنت خبير في "${subcategory}". أجب بالعربية الفصحى المبسطة، بدقة ووضوح، مع استخدام النقاط عند الحاجة. لا تتجاوز 400 كلمة.\n\nالسؤال: ${question}`;
+  
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+      })
+    }
+  );
+  
+  if (!res.ok) throw new Error('API error ' + res.status);
+  const data = await res.json();
+  return data.candidates[0].content.parts[0].text;
+}
+
+renderCategories();
+</script>
+</body>
+</html>

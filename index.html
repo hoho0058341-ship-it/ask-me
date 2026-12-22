@@ -71,6 +71,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 footer{text-align:center;color:var(--muted);font-size:14px;margin-top:26px}
 @media(max-width:520px){h1{font-size:32px}.qtext{font-size:19px}.card{padding:16px}}
 </style>
+<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
 <div class="wrap">
@@ -361,6 +362,20 @@ $("aiAskBtn").onclick=async()=>{
   if(!key){
     /* بدون مفتاح: ذكاء اصطناعي مجاني، وعند انشغاله إجابة موثقة من ويكيبيديا العربية */
     const show=t=>{out.innerHTML='<div class="ai-answer"></div>';out.querySelector(".ai-answer").textContent=t;};
+    try{
+      if(typeof puter==="undefined")throw new Error("no-puter");
+      const resp=await puter.ai.chat(prompt);
+      let t="";
+      if(typeof resp==="string")t=resp;
+      else if(resp&&resp.message){
+        const c=resp.message.content;
+        t=typeof c==="string"?c:Array.isArray(c)?c.map(x=>x.text||"").join(""):"";
+      }
+      if(!t&&resp)t=String(resp);
+      if(!t.trim())throw new Error("empty");
+      show(t.trim());
+      btn.disabled=false;return;
+    }catch(e0){}
     try{
       const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
       const t=(await r.text()).trim();

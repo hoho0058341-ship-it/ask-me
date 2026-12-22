@@ -359,15 +359,25 @@ $("aiAskBtn").onclick=async()=>{
   out.innerHTML='<span class="spinner"></span>جارٍ التفكير...';
   const prompt="أجب بالعربية الفصحى المبسطة وبشكل واضح ومختصر مفيد."+(cat?" تصنيف السؤال: "+cat+".":"")+"\nالسؤال: "+question;
   if(!key){
-    /* بدون مفتاح: خدمة مجانية عامة */
+    /* بدون مفتاح: ذكاء اصطناعي مجاني، وعند انشغاله إجابة موثقة من ويكيبيديا العربية */
+    const show=t=>{out.innerHTML='<div class="ai-answer"></div>';out.querySelector(".ai-answer").textContent=t;};
     try{
       const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
       const t=(await r.text()).trim();
-      if(!r.ok||!t||t.startsWith("Free limit reached"))throw new Error("limit");
-      out.innerHTML='<div class="ai-answer"></div>';
-      out.querySelector(".ai-answer").textContent=t;
+      if(!r.ok||!t||t.startsWith("Free limit reached")||t.startsWith("{"))throw new Error("limit");
+      show(t);
     }catch(e){
-      out.innerHTML='<span class="err">الخدمة المجانية مشغولة الآن. انتظر دقيقة وحاول مجددًا، أو الصق مفتاح Gemini مجاني في قسم «مفتاح Gemini» بالأسفل لسرعة أفضل.</span>';
+      try{
+        const q=question.replace(/^(من هو|من هي|ما هو|ما هي|ما|من|متى|أين|كيف|لماذا|عرّف|اشرح)\s+/,"").replace(/[؟?]+$/,"").trim()||question;
+        const s=await (await fetch("https://ar.wikipedia.org/w/api.php?action=query&list=search&srlimit=1&srsearch="+encodeURIComponent(q)+"&format=json&origin=*")).json();
+        const title=s&&s.query&&s.query.search&&s.query.search[0]&&s.query.search[0].title;
+        if(!title)throw new Error("none");
+        const p=await (await fetch("https://ar.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")))).json();
+        if(!p.extract)throw new Error("none");
+        show(p.extract+"\n\n📚 المصدر: ويكيبيديا العربية — "+title);
+      }catch(e2){
+        out.innerHTML='<span class="err">تعذّر الوصول للإجابة الآن. انتظر دقيقة وحاول مجددًا، أو الصق مفتاح Gemini مجاني في قسم «مفتاح Gemini» بالأسفل.</span>';
+      }
     }finally{btn.disabled=false;}
     return;
   }

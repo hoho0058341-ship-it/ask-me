@@ -3,368 +3,384 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>اسألني</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#6C63FF">
+<title>اسألني | أسئلة وأجوبة</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: -apple-system, 'Segoe UI', Tahoma, sans-serif;
-    background: #f0f2f5;
-    min-height: 100vh;
-    padding: 16px;
-    color: #222;
-  }
-  .container { max-width: 600px; margin: 0 auto; }
-  .header {
-    background: linear-gradient(135deg, #6C63FF, #FF6584);
-    color: white;
-    padding: 20px;
-    border-radius: 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 16px rgba(108,99,255,0.3);
-  }
-  .header h1 { font-size: 20px; margin-bottom: 6px; }
-  .header p { font-size: 13px; opacity: 0.9; }
-  
-  .categories {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-  .cat-card {
-    background: white;
-    padding: 16px 10px;
-    border-radius: 14px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-  }
-  .cat-card:active { transform: scale(0.96); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-  .cat-card .icon { font-size: 28px; }
-  .cat-card .name { font-size: 13px; font-weight: bold; margin-top: 6px; }
-  .cat-card .count { font-size: 10px; color: #999; margin-top: 3px; }
-  
-  #chat { display: none; }
-  #chat.active { display: block; }
-  
-  .back-btn {
-    background: white;
-    border: none;
-    padding: 8px 14px;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    cursor: pointer;
-    font-size: 13px;
-    font-family: inherit;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-  }
-  
-  .sub-cats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 12px;
-  }
-  .sub-cat {
-    background: white;
-    padding: 8px 12px;
-    border-radius: 18px;
-    font-size: 12px;
-    cursor: pointer;
-    border: 2px solid transparent;
-    transition: all 0.2s;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-  }
-  .sub-cat.active {
-    background: #6C63FF;
-    color: white;
-    box-shadow: 0 2px 8px rgba(108,99,255,0.4);
-  }
-  
-  .messages {
-    background: white;
-    border-radius: 14px;
-    padding: 14px;
-    min-height: 180px;
-    max-height: 55vh;
-    overflow-y: auto;
-    margin-bottom: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  }
-  .msg-q {
-    background: #e8e6ff;
-    padding: 10px 12px;
-    border-radius: 10px;
-    margin-bottom: 8px;
-    font-weight: bold;
-    font-size: 14px;
-  }
-  .msg-a {
-    background: #f5f5f7;
-    padding: 12px;
-    border-radius: 10px;
-    margin-bottom: 14px;
-    line-height: 1.75;
-    white-space: pre-wrap;
-    font-size: 14px;
-  }
-  .empty-msg {
-    text-align: center;
-    color: #999;
-    padding: 30px 10px;
-    font-size: 13px;
-  }
-  
-  .input-row {
-    display: flex;
-    gap: 8px;
-  }
-  .input-row input {
-    flex: 1;
-    padding: 12px 14px;
-    border: none;
-    border-radius: 12px;
-    font-size: 14px;
-    font-family: inherit;
-    outline: none;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-  }
-  .input-row button {
-    background: #6C63FF;
-    color: white;
-    border: none;
-    width: 52px;
-    border-radius: 12px;
-    font-size: 18px;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(108,99,255,0.4);
-  }
-  .input-row button:disabled {
-    background: #ccc;
-    box-shadow: none;
-  }
-  
-  .loading {
-    text-align: center;
-    padding: 16px;
-    color: #666;
-    font-size: 13px;
-  }
-  .loading::after {
-    content: '...';
-    animation: dots 1.5s infinite;
-  }
-  @keyframes dots {
-    0%, 20% { content: '.'; }
-    40% { content: '..'; }
-    60%, 100% { content: '...'; }
-  }
-  .copy-btn {
-    background: transparent;
-    border: 1px solid #ddd;
-    padding: 5px 10px;
-    border-radius: 8px;
-    font-size: 11px;
-    color: #666;
-    cursor: pointer;
-    margin-top: 6px;
-    font-family: inherit;
-  }
+:root{--bg:#eef2ff;--bg2:#fdf4ff;--card:#fff;--text:#1e293b;--muted:#64748b;--primary:#6d28d9;--primary2:#2563eb;--ok:#16a34a;--ok-bg:#dcfce7;--bad:#dc2626;--bad-bg:#fee2e2;--border:#e2e8f0;--shadow:0 10px 30px rgba(80,50,180,.12)}
+body.dark{--bg:#0f172a;--bg2:#1e1b4b;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--border:#334155;--shadow:0 10px 30px rgba(0,0,0,.45);--ok-bg:#14532d;--bad-bg:#7f1d1d}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);min-height:100vh;background:linear-gradient(160deg,var(--bg),var(--bg2));transition:background .3s,color .3s;padding:16px 12px 48px}
+.wrap{max-width:760px;margin:0 auto}
+header{text-align:center;padding:28px 12px 10px;position:relative}
+.logo{font-size:52px;line-height:1}
+h1{font-size:40px;font-weight:800;background:linear-gradient(90deg,var(--primary),var(--primary2),#db2777);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+.tagline{color:var(--muted);font-size:16px}
+#themeBtn{position:absolute;top:14px;inset-inline-end:6px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer;box-shadow:var(--shadow)}
+.best{margin-top:16px;display:inline-block;background:var(--card);border:1px solid var(--border);border-radius:999px;padding:8px 18px;font-weight:700;box-shadow:var(--shadow)}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 18px}
+nav button{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:10px 20px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+nav button.active{background:linear-gradient(90deg,var(--primary),var(--primary2));color:#fff;border-color:transparent}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:12px}
+.card p{color:var(--muted);line-height:1.8}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.cat{border:2px solid var(--border);background:var(--card);color:var(--text);border-radius:16px;padding:18px 10px;font-size:17px;font-weight:700;cursor:pointer;transition:.2s;text-align:center;font-family:inherit}
+.cat:hover{transform:translateY(-3px);border-color:var(--primary)}
+.cat .ic{font-size:32px;display:block;margin-bottom:6px}
+.cat small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+.cat.all{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border-color:transparent}
+.cat.all small{color:#e0e7ff}
+.btn{background:linear-gradient(90deg,var(--primary),var(--primary2));color:#fff;border:none;border-radius:14px;padding:13px 28px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn:hover{opacity:.92}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--border)}
+.hidden{display:none!important}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-weight:700}
+.pill{background:var(--bg);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-size:14px}
+body.dark .pill{background:#0f172a}
+.timer{color:var(--primary);font-size:18px}.timer.low{color:var(--bad)}
+.progress{height:12px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--primary),#db2777);border-radius:999px;transition:width .4s}
+.qtext{font-size:21px;font-weight:800;line-height:1.7;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{text-align:right;background:var(--card);color:var(--text);border:2px solid var(--border);border-radius:14px;padding:14px 16px;font-size:17px;cursor:pointer;font-family:inherit}
+.opt:hover:not(:disabled){border-color:var(--primary)}
+.opt.correct{background:var(--ok-bg);border-color:var(--ok);font-weight:700}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);font-weight:700}
+.opt:disabled{cursor:default}
+.feedback{margin-top:16px;border-radius:14px;padding:14px 16px;line-height:1.8;font-size:16px}
+.feedback.ok{background:var(--ok-bg)}.feedback.bad{background:var(--bad-bg)}
+.nextrow{margin-top:16px;text-align:left}
+.result{text-align:center;padding:10px 0}
+.result .big{font-size:64px}.result .score{font-size:34px;font-weight:800;margin:8px 0}
+.result .verdict{font-size:20px;color:var(--muted);margin-bottom:20px}
+input[type=text],input[type=password],textarea,select{width:100%;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:13px 16px;font-size:16px;font-family:inherit;margin-bottom:12px}
+textarea{min-height:96px;resize:vertical;line-height:1.7}
+:focus{outline:2px solid var(--primary);outline-offset:1px}
+.bank-item{border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;background:var(--card)}
+.bank-item .meta{font-size:13px;color:var(--primary);font-weight:700;margin-bottom:6px}
+.bank-item .q{font-weight:700;line-height:1.7;margin-bottom:8px}
+.bank-item .ans{display:none;line-height:1.8;color:var(--muted)}
+.bank-item.open .ans{display:block}
+.bank-item .show{background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:15px;font-family:inherit;padding:0}
+.ai-answer{white-space:pre-wrap;line-height:1.9}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-4px;margin-inline-end:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{font-size:14px;color:var(--muted);line-height:1.9}
+.note a{color:var(--primary);font-weight:700}
+.err{color:var(--bad);font-weight:700;line-height:1.8}
+footer{text-align:center;color:var(--muted);font-size:14px;margin-top:26px}
+@media(max-width:520px){h1{font-size:32px}.qtext{font-size:19px}.card{padding:16px}}
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <h1>👋 مرحباً بك في اسألني</h1>
-    <p>اسأل أي سؤال واحصل على إجابة فورية</p>
-  </div>
+<div class="wrap">
+<header>
+  <button id="themeBtn" aria-label="تبديل الوضع الليلي">🌙</button>
+  <div class="logo">🧠</div>
+  <h1>اسألني</h1>
+  <p class="tagline">اختبر معلوماتك في العلوم والتاريخ والجغرافيا والرياضة والتقنية والثقافة العامة</p>
+  <div><span class="best hidden" id="bestBadge"></span></div>
+</header>
+<nav>
+  <button data-view="home" class="active">🏠 الرئيسية</button>
+  <button data-view="bank">📚 بنك الأسئلة</button>
+  <button data-view="ai">🤖 اسأل الذكاء الاصطناعي</button>
+</nav>
 
-  <div id="home">
-    <div class="categories" id="categoriesList"></div>
+<section id="view-home">
+  <div class="card">
+    <h2>🎯 ابدأ اختبارًا</h2>
+    <p>اختر تصنيفًا، أو العب من كل التصنيفات. عندك ٢٠ ثانية لكل سؤال، و١٠ نقاط لكل إجابة صحيحة.</p>
+    <div class="cats" id="catGrid"></div>
   </div>
+</section>
 
-  <div id="chat">
-    <button class="back-btn" onclick="goHome()">← رجوع للتخصصات</button>
-    <div class="sub-cats" id="subCats"></div>
-    <div class="messages" id="messages">
-      <div class="empty-msg">اختر فرعاً ثم اكتب سؤالك 💡</div>
+<section id="view-quiz" class="hidden">
+  <div class="card">
+    <div class="quiz-top">
+      <span class="pill" id="qCounter"></span>
+      <span class="pill" id="qCat"></span>
+      <span class="pill">⭐ النقاط: <span id="qScore">0</span></span>
+      <span class="timer" id="qTimer">⏱ 20</span>
     </div>
-    <div class="input-row">
-      <input id="questionInput" placeholder="اكتب سؤالك..." onkeypress="if(event.key==='Enter') sendQuestion()">
-      <button id="sendBtn" onclick="sendQuestion()">↑</button>
-    </div>
+    <div class="progress"><div id="qBar"></div></div>
+    <div class="qtext" id="qText"></div>
+    <div class="opts" id="qOpts"></div>
+    <div class="feedback hidden" id="qFeedback"></div>
+    <div class="nextrow"><button class="btn hidden" id="nextBtn">السؤال التالي ←</button></div>
   </div>
+  <button class="btn ghost" id="quitBtn">✖ إنهاء الاختبار</button>
+</section>
+
+<section id="view-result" class="hidden">
+  <div class="card result">
+    <div class="big" id="rEmoji">🏆</div>
+    <div class="score" id="rScore"></div>
+    <p class="verdict" id="rVerdict"></p>
+    <button class="btn" id="againBtn">🔁 العب مرة ثانية</button>
+    <button class="btn ghost" id="homeBtn">🏠 الرئيسية</button>
+  </div>
+</section>
+
+<section id="view-bank" class="hidden">
+  <div class="card">
+    <h2>📚 بنك الأسئلة</h2>
+    <input type="text" id="bankSearch" placeholder="🔍 ابحث في الأسئلة...">
+    <select id="bankFilter"><option value="الكل">كل التصنيفات</option></select>
+    <p class="note" id="bankCount"></p>
+  </div>
+  <div id="bankList"></div>
+</section>
+
+<section id="view-ai" class="hidden">
+  <div class="card">
+    <h2>🤖 اسأل الذكاء الاصطناعي</h2>
+    <p>اكتب أي سؤال وسيجيبك نموذج Gemini بالعربية.</p><br>
+    <label class="note" for="aiCat">التصنيف (اختياري)</label>
+    <select id="aiCat"><option value="">بدون تصنيف</option></select>
+    <textarea id="aiQuestion" placeholder="مثال: اشرح لي كيف تعمل الجاذبية ببساطة..."></textarea>
+    <button class="btn" id="aiAskBtn">إرسال السؤال ✨</button>
+    <div class="feedback hidden" id="aiOut" style="background:var(--bg)"></div>
+  </div>
+  <div class="card">
+    <h2>🔑 مفتاح Gemini</h2>
+    <p class="note">للحصول على مفتاح مجاني: ادخل <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> وسجّل بحساب Google ثم اضغط «Create API key» وانسخ المفتاح والصقه هنا.<br>🔒 مفتاحك يُحفظ في متصفح جهازك فقط (localStorage) ولا يُرسل إلا إلى Google عند طرح سؤال، ولا يوجد أي مفتاح داخل كود التطبيق.</p><br>
+    <input type="password" id="aiKey" placeholder="الصق مفتاح Gemini هنا" autocomplete="off">
+    <button class="btn" id="aiKeySave">حفظ المفتاح</button>
+    <button class="btn ghost" id="aiKeyClear">حذف المفتاح</button>
+    <p class="note" id="aiKeyStatus" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<footer>اسألني — تطبيق أسئلة وأجوبة متعددة التخصصات</footer>
 </div>
-
 <script>
-const API_KEY = 'AQ.Ab8RN6J4mEDqdniRZdeL...';';
-
-const categories = [
-  { id:'edu', name:'التعليم', icon:'📚', subs:[
-    {id:'physics', name:'الفيزياء', icon:'🔬'},
-    {id:'chemistry', name:'الكيمياء', icon:'🧪'},
-    {id:'biology', name:'الأحياء', icon:'🧬'},
-    {id:'math', name:'الرياضيات', icon:'➗'},
-    {id:'history', name:'التاريخ', icon:'📜'},
-    {id:'cs', name:'الحاسوب', icon:'💻'},
-  ]},
-  { id:'health', name:'الصحة', icon:'⚕️', subs:[
-    {id:'medicine', name:'الطب', icon:'🩺'},
-    {id:'nutrition', name:'التغذية', icon:'🥗'},
-    {id:'psychology', name:'الصحة النفسية', icon:'🧠'},
-    {id:'fitness', name:'اللياقة', icon:'💪'},
-  ]},
-  { id:'tech', name:'التقنية', icon:'🔧', subs:[
-    {id:'programming', name:'البرمجة', icon:'👨‍💻'},
-    {id:'ai', name:'الذكاء الاصطناعي', icon:'🤖'},
-    {id:'networking', name:'الشبكات', icon:'🌐'},
-  ]},
-  { id:'business', name:'الأعمال', icon:'💼', subs:[
-    {id:'accounting', name:'المحاسبة', icon:'🧮'},
-    {id:'marketing', name:'التسويق', icon:'📢'},
-    {id:'finance', name:'التمويل', icon:'💰'},
-  ]},
-  { id:'engineering', name:'الهندسة', icon:'🛠️', subs:[
-    {id:'civil', name:'المدنية', icon:'🏗️'},
-    {id:'electrical', name:'الكهربائية', icon:'⚡'},
-    {id:'mechanical', name:'الميكانيكية', icon:'⚙️'},
-  ]},
-  { id:'law', name:'القانون', icon:'⚖️', subs:[
-    {id:'civil_law', name:'المدني', icon:'📕'},
-    {id:'criminal_law', name:'الجنائي', icon:'🔨'},
-  ]},
-  { id:'arts', name:'الفنون', icon:'🎨', subs:[
-    {id:'design', name:'التصميم', icon:'🎨'},
-    {id:'music', name:'الموسيقى', icon:'🎵'},
-  ]},
-  { id:'lifestyle', name:'الحياة اليومية', icon:'🏠', subs:[
-    {id:'cooking', name:'الطبخ', icon:'🍳'},
-    {id:'parenting', name:'التربية', icon:'👶'},
-  ]},
-  { id:'culture', name:'الثقافة', icon:'🌍', subs:[
-    {id:'philosophy', name:'الفلسفة', icon:'🤔'},
-    {id:'civilizations', name:'الحضارات', icon:'🏺'},
-  ]},
-  { id:'sports', name:'الرياضة', icon:'🏃', subs:[
-    {id:'football', name:'كرة القدم', icon:'⚽'},
-    {id:'sports_nutrition', name:'التغذية الرياضية', icon:'🥤'},
-  ]},
+"use strict";
+const CATEGORIES=[
+ {name:"علوم",icon:"🔬"},{name:"تاريخ",icon:"🏛️"},{name:"جغرافيا",icon:"🌍"},
+ {name:"رياضة",icon:"⚽"},{name:"تقنية",icon:"💻"},{name:"ثقافة عامة",icon:"🎭"}
 ];
+const QUESTIONS=[
+{c:"علوم",q:"ما الرمز الكيميائي للماء؟",o:["CO2","H2O","O2","NaCl"],a:1,e:"جزيء الماء يتكون من ذرتي هيدروجين وذرة أكسجين."},
+{c:"علوم",q:"ما أقرب كوكب إلى الشمس؟",o:["الزهرة","الأرض","عطارد","المريخ"],a:2,e:"عطارد هو أقرب الكواكب إلى الشمس وأصغرها."},
+{c:"علوم",q:"ما الغاز الذي تمتصه النباتات من الجو لصنع غذائها؟",o:["الأكسجين","النيتروجين","ثاني أكسيد الكربون","الهيدروجين"],a:2,e:"في عملية البناء الضوئي تمتص النباتات ثاني أكسيد الكربون وتطلق الأكسجين."},
+{c:"علوم",q:"كم عدد عظام جسم الإنسان البالغ تقريبًا؟",o:["106","206","306","406"],a:1,e:"يضم هيكل الإنسان البالغ 206 عظام."},
+{c:"علوم",q:"ما وحدة قياس القوة في النظام الدولي؟",o:["الجول","الواط","النيوتن","الباسكال"],a:2,e:"تُقاس القوة بالنيوتن نسبة إلى العالم إسحاق نيوتن."},
+{c:"علوم",q:"ما العضو المسؤول عن ضخ الدم في الجسم؟",o:["الكبد","القلب","الرئة","الكلية"],a:1,e:"القلب عضلة تضخ الدم إلى جميع أجزاء الجسم."},
+{c:"علوم",q:"عند أي درجة حرارة يتجمد الماء على مقياس مئوية؟",o:["صفر","10 درجات","-10 درجات","100 درجة"],a:0,e:"يتجمد الماء عند صفر درجة مئوية ويغلي عند 100 درجة."},
+{c:"علوم",q:"ما أسرع شيء في الكون؟",o:["الصوت","الضوء","الرياح","الصواريخ"],a:1,e:"سرعة الضوء نحو 300 ألف كيلومتر في الثانية، وهي الحد الأقصى في الكون."},
+{c:"علوم",q:"ما المادة الوراثية التي تحمل صفات الكائنات الحية؟",o:["البروتين","الحمض النووي DNA","الدهون","الكربوهيدرات"],a:1,e:"يحمل الحمض النووي DNA التعليمات الوراثية للكائن الحي."},
+{c:"علوم",q:"ما أكبر كوكب في المجموعة الشمسية؟",o:["زحل","نبتون","الأرض","المشتري"],a:3,e:"المشتري أكبر كواكب المجموعة الشمسية، وكتلته تفوق بقية الكواكب مجتمعة."},
+{c:"تاريخ",q:"في أي عام هجري وقعت غزوة بدر الكبرى؟",o:["السنة الأولى","السنة الثانية","السنة الثالثة","السنة الخامسة"],a:1,e:"وقعت غزوة بدر في رمضان من السنة الثانية للهجرة."},
+{c:"تاريخ",q:"من القائد المسلم الذي فتح الأندلس؟",o:["خالد بن الوليد","طارق بن زياد","صلاح الدين","عمرو بن العاص"],a:1,e:"عبر طارق بن زياد المضيق سنة 92 هجرية وفتح الأندلس."},
+{c:"تاريخ",q:"متى انتهت الحرب العالمية الثانية؟",o:["1943","1944","1945","1947"],a:2,e:"انتهت الحرب العالمية الثانية سنة 1945 باستسلام ألمانيا ثم اليابان."},
+{c:"تاريخ",q:"من مؤسس الدولة السعودية الأولى؟",o:["الملك عبد العزيز","الإمام محمد بن سعود","الإمام تركي بن عبد الله","الملك سعود"],a:1,e:"أسس الإمام محمد بن سعود الدولة السعودية الأولى سنة 1727م في الدرعية."},
+{c:"تاريخ",q:"في أي عام هبط الإنسان أول مرة على سطح القمر؟",o:["1965","1969","1972","1975"],a:1,e:"هبط نيل أرمسترونغ وباز ألدرين على القمر في يوليو 1969."},
+{c:"تاريخ",q:"من الخليفة الأموي الذي بنى قبة الصخرة في القدس؟",o:["معاوية بن أبي سفيان","عبد الملك بن مروان","الوليد بن عبد الملك","عمر بن عبد العزيز"],a:1,e:"بنى عبد الملك بن مروان قبة الصخرة سنة 72 هجرية."},
+{c:"تاريخ",q:"ما الحضارة التي بنت أهرامات الجيزة؟",o:["الرومانية","الفارسية","المصرية القديمة","اليونانية"],a:2,e:"بنى المصريون القدماء أهرامات الجيزة قبل نحو 4500 سنة."},
+{c:"تاريخ",q:"من أول رئيس للولايات المتحدة الأمريكية؟",o:["أبراهام لينكولن","جورج واشنطن","توماس جيفرسون","جون آدامز"],a:1,e:"تولى جورج واشنطن الرئاسة سنة 1789."},
+{c:"تاريخ",q:"في أي قرن سقطت بغداد بيد المغول؟",o:["القرن الثاني عشر","القرن الثالث عشر","القرن الرابع عشر","القرن الخامس عشر"],a:1,e:"سقطت بغداد سنة 1258م في القرن الثالث عشر على يد هولاكو."},
+{c:"تاريخ",q:"متى تأسست منظمة الأمم المتحدة؟",o:["1919","1939","1945","1955"],a:2,e:"تأسست الأمم المتحدة سنة 1945 بعد الحرب العالمية الثانية."},
+{c:"جغرافيا",q:"ما أطول أنهار العالم؟",o:["الأمازون","النيل","اليانغتسي","المسيسيبي"],a:1,e:"النيل أطول أنهار العالم بطول يقارب 6650 كيلومترًا."},
+{c:"جغرافيا",q:"ما عاصمة اليابان؟",o:["كيوتو","أوساكا","طوكيو","ناغويا"],a:2,e:"طوكيو عاصمة اليابان وأكبر مدنها."},
+{c:"جغرافيا",q:"ما أكبر صحاري العالم الحارة؟",o:["الربع الخالي","الصحراء الكبرى","غوبي","كالاهاري"],a:1,e:"الصحراء الكبرى في شمال أفريقيا أكبر صحراء حارة في العالم."},
+{c:"جغرافيا",q:"ما أعلى قمة جبلية في العالم؟",o:["كي 2","إفرست","كلمنجارو","مون بلان"],a:1,e:"قمة إفرست في الهملايا ترتفع نحو 8849 مترًا عن سطح البحر."},
+{c:"جغرافيا",q:"أي دولة تضم أكبر عدد من السكان في العالم حاليًا؟",o:["الصين","الهند","الولايات المتحدة","إندونيسيا"],a:1,e:"تجاوزت الهند الصين سكانيًا منذ عام 2023."},
+{c:"جغرافيا",q:"ما البحر الذي يفصل بين السعودية وأفريقيا؟",o:["الخليج العربي","بحر العرب","البحر الأحمر","البحر المتوسط"],a:2,e:"يقع البحر الأحمر بين شبه جزيرة العرب وقارة أفريقيا."},
+{c:"جغرافيا",q:"ما أصغر دولة في العالم من حيث المساحة؟",o:["موناكو","الفاتيكان","سان مارينو","ليختنشتاين"],a:1,e:"مدينة الفاتيكان أصغر دولة في العالم بمساحة أقل من كيلومتر مربع."},
+{c:"جغرافيا",q:"في أي قارة تقع دولة البرازيل؟",o:["أمريكا الشمالية","أمريكا الجنوبية","أوروبا","أفريقيا"],a:1,e:"البرازيل أكبر دول أمريكا الجنوبية مساحة وسكانًا."},
+{c:"جغرافيا",q:"ما أكبر محيطات العالم؟",o:["الأطلسي","الهندي","المتجمد الشمالي","الهادئ"],a:3,e:"المحيط الهادئ أكبر محيطات الأرض ويغطي نحو ثلث سطحها."},
+{c:"جغرافيا",q:"ما عاصمة أستراليا؟",o:["سيدني","ملبورن","كانبرا","بيرث"],a:2,e:"كانبرا هي العاصمة السياسية لأستراليا، وليست سيدني كما يظن كثيرون."},
+{c:"رياضة",q:"كم عدد لاعبي فريق كرة القدم داخل الملعب؟",o:["9","10","11","12"],a:2,e:"يلعب كل فريق بأحد عشر لاعبًا منهم حارس المرمى."},
+{c:"رياضة",q:"كل كم سنة تُقام بطولة كأس العالم لكرة القدم؟",o:["سنتان","3 سنوات","4 سنوات","5 سنوات"],a:2,e:"تُقام كأس العالم كل أربع سنوات."},
+{c:"رياضة",q:"في أي رياضة يُستخدم مصطلح «الضربة القاضية»؟",o:["المصارعة","الملاكمة","الجودو","رفع الأثقال"],a:1,e:"الضربة القاضية في الملاكمة تُنهي النزال قبل انتهاء جولاته."},
+{c:"رياضة",q:"كم طول سباق الماراثون تقريبًا؟",o:["26 كيلومترًا","32 كيلومترًا","42 كيلومترًا","50 كيلومترًا"],a:2,e:"طول الماراثون الرسمي 42.195 كيلومتر."},
+{c:"رياضة",q:"ما الدولة التي فازت بأكبر عدد من كؤوس العالم لكرة القدم؟",o:["ألمانيا","الأرجنتين","إيطاليا","البرازيل"],a:3,e:"فازت البرازيل بكأس العالم خمس مرات."},
+{c:"رياضة",q:"كم عدد حلقات شعار الألعاب الأولمبية؟",o:["4","5","6","7"],a:1,e:"تمثل الحلقات الخمس قارات العالم المأهولة."},
+{c:"رياضة",q:"في كرة السلة، كم نقطة تُحتسب للرميّة من خلف خط القوس؟",o:["نقطتان","3 نقاط","4 نقاط","5 نقاط"],a:1,e:"التسديدة من خارج خط الثلاث نقاط تُحتسب بثلاث نقاط."},
+{c:"رياضة",q:"من أين نشأت رياضة الجودو؟",o:["الصين","كوريا","اليابان","تايلاند"],a:2,e:"نشأ الجودو في اليابان على يد جيغورو كانو أواخر القرن التاسع عشر."},
+{c:"رياضة",q:"كم مدة مباراة كرة القدم الأصلية؟",o:["80 دقيقة","90 دقيقة","100 دقيقة","120 دقيقة"],a:1,e:"تُلعب المباراة على شوطين مدة كل منهما 45 دقيقة."},
+{c:"رياضة",q:"ما أسرع عدّاء في التاريخ في سباق 100 متر؟",o:["كارل لويس","يوسين بولت","تايسون غاي","جاستن غاتلين"],a:1,e:"يحمل يوسين بولت الرقم العالمي 9.58 ثانية منذ 2009."},
+{c:"تقنية",q:"ماذا يعني اختصار WWW في عناوين المواقع؟",o:["World Wide Web","Web World Wide","World Web Window","Wide World Web"],a:0,e:"يعني الشبكة العنكبوتية العالمية التي اخترعها تيم بيرنرز لي."},
+{c:"تقنية",q:"من مؤسس شركة مايكروسوفت مع بول ألين؟",o:["ستيف جوبز","بيل غيتس","إيلون ماسك","مارك زوكربيرغ"],a:1,e:"أسس بيل غيتس وبول ألين مايكروسوفت سنة 1975."},
+{c:"تقنية",q:"ما وحدة قياس سعة التخزين الأكبر بين التالية؟",o:["ميغابايت","غيغابايت","تيرابايت","كيلوبايت"],a:2,e:"التيرابايت يساوي نحو ألف غيغابايت."},
+{c:"تقنية",q:"ما اللغة الأساسية لبناء هيكل صفحات الويب؟",o:["CSS","HTML","Python","SQL"],a:1,e:"تُستخدم HTML لبناء هيكل الصفحة ومحتواها."},
+{c:"تقنية",q:"ماذا يفعل جدار الحماية في الشبكات؟",o:["يسرّع الإنترنت","يراقب حركة الشبكة ويحجب غير المسموح","يخزن الملفات","يشحن البطارية"],a:1,e:"جدار الحماية يفلتر الاتصالات لحماية الشبكة من التهديدات."},
+{c:"تقنية",q:"في أي عام أُطلق أول هاتف آيفون؟",o:["2005","2007","2009","2010"],a:1,e:"أطلقت آبل أول آيفون سنة 2007."},
+{c:"تقنية",q:"ما الذاكرة المؤقتة السريعة التي يستخدمها المعالج أثناء التشغيل؟",o:["القرص الصلب","RAM","بطاقة الذاكرة","القرص المدمج"],a:1,e:"ذاكرة RAM تخزن البيانات مؤقتًا أثناء عمل الجهاز وتفقدها عند إطفائه."},
+{c:"تقنية",q:"ماذا يعني اختصار AI؟",o:["الذكاء الاصطناعي","الإنترنت المتقدم","المعلومات التلقائية","التكامل الرقمي"],a:0,e:"AI اختصار Artificial Intelligence أي الذكاء الاصطناعي."},
+{c:"تقنية",q:"أي شركة طوّرت نظام تشغيل أندرويد في الأصل قبل أن تشتريه غوغل؟",o:["سامسونغ","شركة أندرويد","نوكيا","سوني"],a:1,e:"طوّرت شركة Android Inc النظام واشترتها غوغل سنة 2005."},
+{c:"تقنية",q:"ما البروتوكول الآمن لتصفح المواقع المشفر؟",o:["FTP","HTTP","HTTPS","SMTP"],a:2,e:"يضيف HTTPS التشفير إلى اتصال المتصفح بالموقع."},
+{c:"ثقافة عامة",q:"من مؤلف رواية «البؤساء»؟",o:["تشارلز ديكنز","فيكتور هوغو","ليو تولستوي","ألكسندر دوما"],a:1,e:"كتب الفرنسي فيكتور هوغو رواية البؤساء ونُشرت سنة 1862."},
+{c:"ثقافة عامة",q:"كم عدد ألوان قوس قزح؟",o:["5","6","7","8"],a:2,e:"ألوان قوس قزح سبعة: أحمر وبرتقالي وأصفر وأخضر وأزرق ونيلي وبنفسجي."},
+{c:"ثقافة عامة",q:"ما أطول سورة في القرآن الكريم؟",o:["آل عمران","النساء","البقرة","المائدة"],a:2,e:"سورة البقرة أطول سور القرآن وعدد آياتها 286 آية."},
+{c:"ثقافة عامة",q:"من رسم لوحة «الموناليزا»؟",o:["بيكاسو","فان غوخ","ليوناردو دا فينشي","رامبرانت"],a:2,e:"رسم ليوناردو دا فينشي الموناليزا في أوائل القرن السادس عشر."},
+{c:"ثقافة عامة",q:"كم عدد قارات العالم؟",o:["5","6","7","8"],a:2,e:"القارات سبع: آسيا وأفريقيا وأوروبا وأمريكا الشمالية وأمريكا الجنوبية وأوقيانوسيا والقارة القطبية الجنوبية."},
+{c:"ثقافة عامة",q:"ما العملة الرسمية في اليابان؟",o:["اليوان","الوون","الين","الروبية"],a:2,e:"الين هو عملة اليابان الرسمية."},
+{c:"ثقافة عامة",q:"من الشاعر العربي الملقب بـ«أمير الشعراء»؟",o:["حافظ إبراهيم","أحمد شوقي","المتنبي","نزار قباني"],a:1,e:"لُقّب أحمد شوقي بأمير الشعراء."},
+{c:"ثقافة عامة",q:"كم دقيقة في اليوم الكامل؟",o:["1200","1440","1600","1800"],a:1,e:"اليوم 24 ساعة × 60 دقيقة = 1440 دقيقة."},
+{c:"ثقافة عامة",q:"ما أكبر حيوان ثديي في العالم؟",o:["الفيل الأفريقي","الحوت الأزرق","الزرافة","فرس النهر"],a:1,e:"الحوت الأزرق أكبر حيوان عرفته الأرض على الإطلاق."},
+{c:"ثقافة عامة",q:"في أي مدينة يقع برج إيفل؟",o:["لندن","روما","باريس","مدريد"],a:2,e:"بُني برج إيفل في باريس وافتُتح سنة 1889."}
+];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
-let currentCategory = null;
-let currentSub = null;
+/* الوضع الليلي */
+function applyTheme(t){document.body.classList.toggle("dark",t==="dark");$("themeBtn").textContent=t==="dark"?"☀️":"🌙";}
+applyTheme(localStorage.getItem("askme-theme")||"light");
+$("themeBtn").onclick=()=>{const t=document.body.classList.contains("dark")?"light":"dark";localStorage.setItem("askme-theme",t);applyTheme(t);};
 
-function renderCategories() {
-  const list = document.getElementById('categoriesList');
-  list.innerHTML = categories.map(cat => `
-    <div class="cat-card" onclick="openCategory('${cat.id}')">
-      <div class="icon">${cat.icon}</div>
-      <div class="name">${cat.name}</div>
-      <div class="count">${cat.subs.length} فروع</div>
-    </div>
-  `).join('');
+/* التنقل بين الأقسام */
+const views=["home","bank","ai","quiz","result"];
+function show(v){views.forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{stopTimer();show(b.dataset.view);});
+
+/* أفضل نتيجة */
+function showBest(){const b=JSON.parse(localStorage.getItem("askme-best")||"null");
+  if(b){$("bestBadge").textContent="🏆 أفضل نتيجة: "+b.score+" نقطة ("+b.correct+"/"+b.total+")";$("bestBadge").classList.remove("hidden");}}
+showBest();
+
+/* بطاقات التصنيفات */
+const grid=$("catGrid");
+CATEGORIES.forEach(cat=>{
+  const n=QUESTIONS.filter(q=>q.c===cat.name).length;
+  const btn=document.createElement("button");btn.className="cat";
+  btn.innerHTML='<span class="ic">'+cat.icon+"</span>"+cat.name+"<small>"+n+" أسئلة</small>";
+  btn.onclick=()=>startQuiz(cat.name);grid.appendChild(btn);
+});
+const allBtn=document.createElement("button");allBtn.className="cat all";
+allBtn.innerHTML='<span class="ic">🎲</span>الكل<small>10 أسئلة من كل التصنيفات</small>';
+allBtn.onclick=()=>startQuiz("الكل");grid.appendChild(allBtn);
+
+/* الاختبار */
+let quiz=[],qi=0,score=0,correctCount=0,timerId=null,timeLeft=20,answered=false,lastCat="الكل";
+function startQuiz(cat){
+  lastCat=cat;
+  const pool=cat==="الكل"?QUESTIONS:QUESTIONS.filter(q=>q.c===cat);
+  quiz=shuffle(pool).slice(0,10);qi=0;score=0;correctCount=0;
+  show("quiz");renderQuestion();
 }
-
-function openCategory(catId) {
-  currentCategory = categories.find(c => c.id === catId);
-  document.getElementById('home').style.display = 'none';
-  document.getElementById('chat').classList.add('active');
-  
-  const subCats = document.getElementById('subCats');
-  subCats.innerHTML = currentCategory.subs.map(sub => `
-    <div class="sub-cat" onclick="selectSub('${sub.id}', this)">
-      ${sub.icon} ${sub.name}
-    </div>
-  `).join('');
-  
-  document.getElementById('messages').innerHTML = 
-    '<div class="empty-msg">اختر فرعاً ثم اكتب سؤالك 💡</div>';
-  currentSub = null;
+function stopTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+function renderQuestion(){
+  answered=false;const q=quiz[qi];
+  $("qCounter").textContent="السؤال "+(qi+1)+" من "+quiz.length;
+  $("qCat").textContent=q.c;$("qScore").textContent=score;
+  $("qBar").style.width=(qi/quiz.length*100)+"%";
+  $("qText").textContent=q.q;
+  $("qFeedback").className="feedback hidden";$("nextBtn").classList.add("hidden");
+  $("nextBtn").textContent=qi===quiz.length-1?"عرض النتيجة 🏁":"السؤال التالي ←";
+  const box=$("qOpts");box.innerHTML="";
+  shuffle(q.o.map((t,i)=>({t,ok:i===q.a}))).forEach(opt=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=opt.t;
+    b.onclick=()=>answer(b,opt.ok,q);box.appendChild(b);
+  });
+  timeLeft=20;updateTimer();stopTimer();
+  timerId=setInterval(()=>{timeLeft--;updateTimer();
+    if(timeLeft<=0){stopTimer();if(!answered)answer(null,false,q,true);}},1000);
 }
-
-function selectSub(subId, el) {
-  document.querySelectorAll('.sub-cat').forEach(s => s.classList.remove('active'));
-  el.classList.add('active');
-  currentSub = currentCategory.subs.find(s => s.id === subId);
+function updateTimer(){const t=$("qTimer");t.textContent="⏱ "+Math.max(timeLeft,0);t.classList.toggle("low",timeLeft<=5);}
+function answer(btn,ok,q,timeout){
+  if(answered)return;answered=true;stopTimer();
+  document.querySelectorAll("#qOpts .opt").forEach(b=>{
+    b.disabled=true;if(b.textContent===q.o[q.a])b.classList.add("correct");});
+  if(btn&&!ok)btn.classList.add("wrong");
+  if(ok){score+=10;correctCount++;}
+  $("qScore").textContent=score;$("qBar").style.width=((qi+1)/quiz.length*100)+"%";
+  const fb=$("qFeedback");
+  fb.className="feedback "+(ok?"ok":"bad");
+  fb.textContent=(ok?"✅ إجابة صحيحة! +10 نقاط":timeout?"⏰ انتهى الوقت!":"❌ إجابة خاطئة.")+" "+q.e;
+  $("nextBtn").classList.remove("hidden");
 }
-
-function goHome() {
-  document.getElementById('home').style.display = 'block';
-  document.getElementById('chat').classList.remove('active');
+$("nextBtn").onclick=()=>{qi++;qi<quiz.length?renderQuestion():finishQuiz();};
+$("quitBtn").onclick=()=>{stopTimer();show("home");};
+function finishQuiz(){
+  stopTimer();show("result");
+  const pct=Math.round(correctCount/quiz.length*100);
+  $("rScore").textContent=score+" نقطة — "+correctCount+" من "+quiz.length+" ("+pct+"٪)";
+  let emoji,verdict;
+  if(pct>=90){emoji="🏆";verdict="مذهل! معلوماتك ممتازة، أنت بطل اسألني!";}
+  else if(pct>=70){emoji="🎉";verdict="رائع! أداء قوي جدًا، واصل التقدم.";}
+  else if(pct>=50){emoji="👍";verdict="جيد! عندك أساس متين، ومع التدريب بتوصل للقمة.";}
+  else if(pct>=30){emoji="💪";verdict="بداية طيبة، جرّب تصفّح بنك الأسئلة ثم أعد المحاولة.";}
+  else{emoji="🌱";verdict="لا بأس، كل خبير بدأ من الصفر. تصفّح البنك وارجع أقوى!";}
+  $("rEmoji").textContent=emoji;$("rVerdict").textContent=verdict;
+  const best=JSON.parse(localStorage.getItem("askme-best")||"null");
+  if(!best||score>best.score){localStorage.setItem("askme-best",JSON.stringify({score,correct:correctCount,total:quiz.length}));}
+  showBest();
 }
+$("againBtn").onclick=()=>startQuiz(lastCat);
+$("homeBtn").onclick=()=>show("home");
 
-async function sendQuestion() {
-  const input = document.getElementById('questionInput');
-  const q = input.value.trim();
-  if (!q) return;
-  if (!currentSub) {
-    alert('اختر فرعاً أولاً 👆');
-    return;
-  }
-  if (API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
-    alert('⚠️ ضع مفتاح Gemini في الكود أولاً');
-    return;
-  }
-  
-  const btn = document.getElementById('sendBtn');
-  btn.disabled = true;
-  input.value = '';
-  
-  const messages = document.getElementById('messages');
-  const aId = 'a' + Date.now();
-  
-  messages.innerHTML += `
-    <div class="msg-q">❓ ${q}</div>
-    <div class="msg-a" id="${aId}">
-      <div class="loading">جاري التفكير</div>
-    </div>
-  `;
-  messages.scrollTop = messages.scrollHeight;
-  
-  try {
-    const answer = await askGemini(q, currentSub.name);
-    document.getElementById(aId).innerHTML = 
-      answer + `<br><button class="copy-btn" onclick="copyText(this, '${aId}')">📋 نسخ</button>`;
-  } catch (e) {
-    document.getElementById(aId).textContent = '⚠️ خطأ: ' + e.message;
-  } finally {
-    btn.disabled = false;
-    messages.scrollTop = messages.scrollHeight;
-  }
-}
-
-function copyText(btn, id) {
-  const text = document.getElementById(id).innerText.replace('📋 نسخ', '').trim();
-  navigator.clipboard.writeText(text).then(() => {
-    btn.textContent = '✅ تم النسخ';
-    setTimeout(() => btn.textContent = '📋 نسخ', 1500);
+/* بنك الأسئلة */
+CATEGORIES.forEach(cat=>{
+  const o1=document.createElement("option");o1.value=o1.textContent=cat.name;$("bankFilter").appendChild(o1);
+  const o2=document.createElement("option");o2.value=o2.textContent=cat.name;$("aiCat").appendChild(o2);
+});
+function renderBank(){
+  const term=$("bankSearch").value.trim(),cat=$("bankFilter").value;
+  const list=QUESTIONS.filter(q=>(cat==="الكل"||q.c===cat)&&(q.q.includes(term)||q.o.join(" ").includes(term)));
+  $("bankCount").textContent="يُعرض "+list.length+" من "+QUESTIONS.length+" سؤالًا";
+  const box=$("bankList");box.innerHTML="";
+  if(!list.length){box.innerHTML='<div class="card"><p>لا توجد نتائج مطابقة لبحثك.</p></div>';return;}
+  list.forEach(q=>{
+    const d=document.createElement("div");d.className="bank-item";
+    d.innerHTML='<div class="meta"></div><div class="q"></div><button class="show">👁 إظهار الإجابة</button><div class="ans"></div>';
+    d.querySelector(".meta").textContent=q.c;
+    d.querySelector(".q").textContent=q.q;
+    d.querySelector(".ans").textContent="✅ "+q.o[q.a]+" — "+q.e;
+    d.querySelector(".show").onclick=e=>{d.classList.toggle("open");
+      e.target.textContent=d.classList.contains("open")?"🙈 إخفاء الإجابة":"👁 إظهار الإجابة";};
+    box.appendChild(d);
   });
 }
+$("bankSearch").addEventListener("input",renderBank);
+$("bankFilter").addEventListener("change",renderBank);
+renderBank();
 
-async function askGemini(question, subcategory) {
-  const prompt = `أنت خبير في "${subcategory}". أجب بالعربية الفصحى المبسطة، بدقة ووضوح، مع استخدام النقاط عند الحاجة. لا تتجاوز 400 كلمة.\n\nالسؤال: ${question}`;
-  
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
-      })
-    }
-  );
-  
-  if (!res.ok) throw new Error('API error ' + res.status);
-  const data = await res.json();
-  return data.candidates[0].content.parts[0].text;
+/* الذكاء الاصطناعي — Gemini بمفتاح المستخدم */
+function keyStatus(){
+  const has=!!localStorage.getItem("askme-gemini-key");
+  $("aiKeyStatus").textContent=has?"✅ يوجد مفتاح محفوظ على هذا الجهاز.":"لا يوجد مفتاح محفوظ بعد. الصق مفتاحك واضغط «حفظ المفتاح».";
 }
-
-renderCategories();
+keyStatus();
+$("aiKeySave").onclick=()=>{
+  const k=$("aiKey").value.trim();
+  if(!k){$("aiKeyStatus").textContent="⚠️ الصق المفتاح أولًا.";return;}
+  localStorage.setItem("askme-gemini-key",k);$("aiKey").value="";keyStatus();
+};
+$("aiKeyClear").onclick=()=>{localStorage.removeItem("askme-gemini-key");$("aiKey").value="";keyStatus();};
+$("aiAskBtn").onclick=async()=>{
+  const question=$("aiQuestion").value.trim(),cat=$("aiCat").value,out=$("aiOut"),btn=$("aiAskBtn");
+  out.classList.remove("hidden");
+  if(!question){out.innerHTML='<span class="err">اكتب سؤالك أولًا.</span>';return;}
+  const key=localStorage.getItem("askme-gemini-key");
+  if(!key){out.innerHTML='<span class="err">لا يوجد مفتاح محفوظ. احصل على مفتاح مجاني من Google AI Studio والصقه في قسم «مفتاح Gemini» بالأسفل.</span>';return;}
+  btn.disabled=true;
+  out.innerHTML='<span class="spinner"></span>جارٍ التفكير...';
+  const prompt="أجب بالعربية الفصحى المبسطة وبشكل واضح ومختصر مفيد."+(cat?" تصنيف السؤال: "+cat+".":"")+"\nالسؤال: "+question;
+  try{
+    const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+    });
+    if(!res.ok){
+      let msg="حدث خطأ غير متوقع (رمز "+res.status+"). حاول مرة أخرى.";
+      if(res.status===400||res.status===401||res.status===403)msg="المفتاح غير صحيح أو غير مفعّل. تأكد من نسخ المفتاح كاملًا من Google AI Studio ثم احفظه من جديد.";
+      else if(res.status===429)msg="تجاوزت حد الاستخدام المجاني مؤقتًا. انتظر قليلًا ثم حاول مجددًا.";
+      out.innerHTML='<span class="err">'+msg+"</span>";return;
+    }
+    const data=await res.json();
+    const text=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&
+      data.candidates[0].content.parts?data.candidates[0].content.parts.map(p=>p.text||"").join(""):"";
+    if(!text){out.innerHTML='<span class="err">لم تصل إجابة من النموذج. جرّب صياغة السؤال بطريقة أخرى.</span>';return;}
+    out.innerHTML='<div class="ai-answer"></div>';
+    out.querySelector(".ai-answer").textContent=text;
+  }catch(err){
+    out.innerHTML='<span class="err">لا يوجد اتصال بالإنترنت أو تعذّر الوصول إلى Google. تحقق من اتصالك ثم حاول مجددًا.</span>';
+  }finally{btn.disabled=false;}
+};
 </script>
 </body>
 </html>

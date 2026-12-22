@@ -135,7 +135,7 @@ footer{text-align:center;color:var(--muted);font-size:14px;margin-top:26px}
 <section id="view-ai" class="hidden">
   <div class="card">
     <h2>🤖 اسأل الذكاء الاصطناعي</h2>
-    <p>اكتب أي سؤال وسيجيبك نموذج Gemini بالعربية.</p><br>
+    <p>اكتب أي سؤال وسيجيبك الذكاء الاصطناعي بالعربية مباشرة، بدون مفتاح. وإذا أضفت مفتاح Gemini بالأسفل تصير الإجابات أسرع.</p><br>
     <label class="note" for="aiCat">التصنيف (اختياري)</label>
     <select id="aiCat"><option value="">بدون تصنيف</option></select>
     <textarea id="aiQuestion" placeholder="مثال: اشرح لي كيف تعمل الجاذبية ببساطة..."></textarea>
@@ -355,10 +355,22 @@ $("aiAskBtn").onclick=async()=>{
   out.classList.remove("hidden");
   if(!question){out.innerHTML='<span class="err">اكتب سؤالك أولًا.</span>';return;}
   const key=localStorage.getItem("askme-gemini-key");
-  if(!key){out.innerHTML='<span class="err">لا يوجد مفتاح محفوظ. احصل على مفتاح مجاني من Google AI Studio والصقه في قسم «مفتاح Gemini» بالأسفل.</span>';return;}
   btn.disabled=true;
   out.innerHTML='<span class="spinner"></span>جارٍ التفكير...';
   const prompt="أجب بالعربية الفصحى المبسطة وبشكل واضح ومختصر مفيد."+(cat?" تصنيف السؤال: "+cat+".":"")+"\nالسؤال: "+question;
+  if(!key){
+    /* بدون مفتاح: خدمة مجانية عامة */
+    try{
+      const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
+      const t=(await r.text()).trim();
+      if(!r.ok||!t||t.startsWith("Free limit reached"))throw new Error("limit");
+      out.innerHTML='<div class="ai-answer"></div>';
+      out.querySelector(".ai-answer").textContent=t;
+    }catch(e){
+      out.innerHTML='<span class="err">الخدمة المجانية مشغولة الآن. انتظر دقيقة وحاول مجددًا، أو الصق مفتاح Gemini مجاني في قسم «مفتاح Gemini» بالأسفل لسرعة أفضل.</span>';
+    }finally{btn.disabled=false;}
+    return;
+  }
   try{
     const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",{
       method:"POST",

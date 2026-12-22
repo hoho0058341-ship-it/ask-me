@@ -71,7 +71,6 @@ textarea{min-height:96px;resize:vertical;line-height:1.7}
 footer{text-align:center;color:var(--muted);font-size:14px;margin-top:26px}
 @media(max-width:520px){h1{font-size:32px}.qtext{font-size:19px}.card{padding:16px}}
 </style>
-<script src="https://js.puter.com/v2/"></script>
 </head>
 <body>
 <div class="wrap">
@@ -363,18 +362,11 @@ $("aiAskBtn").onclick=async()=>{
     /* بدون مفتاح: ذكاء اصطناعي مجاني، وعند انشغاله إجابة موثقة من ويكيبيديا العربية */
     const show=t=>{out.innerHTML='<div class="ai-answer"></div>';out.querySelector(".ai-answer").textContent=t;};
     try{
-      if(typeof puter==="undefined")throw new Error("no-puter");
-      const resp=await puter.ai.chat(prompt);
-      let t="";
-      if(typeof resp==="string")t=resp;
-      else if(resp&&resp.message){
-        const c=resp.message.content;
-        t=typeof c==="string"?c:Array.isArray(c)?c.map(x=>x.text||"").join(""):"";
-      }
-      if(!t&&resp)t=String(resp);
-      if(!t.trim())throw new Error("empty");
-      show(t.trim());
-      btn.disabled=false;return;
+      const r0=await fetch("https://api.freekeyllmapi.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"free-ai",messages:[{role:"user",content:prompt}]})});
+      const d0=await r0.json();
+      const t0=d0&&d0.choices&&d0.choices[0]&&d0.choices[0].message&&d0.choices[0].message.content;
+      if(!r0.ok||!t0)throw new Error("free-ai");
+      show(t0.trim());btn.disabled=false;return;
     }catch(e0){}
     try{
       const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt));
